@@ -1,0 +1,58 @@
+ALBANIAN FOR INDESIGN — MAC AND WINDOWS
+Version 1.0
+
+Share this entire ZIP. Extract it before running a launcher.
+Internet access and an administrator password/approval are required.
+The scripts download dictionary data from the LibreOffice project; they do
+not download or execute third-party program code.
+
+MAC
+1. Save documents and quit InDesign.
+2. Double-click Install-Mac.command.
+3. Choose the numbered InDesign installation and enter your Mac password.
+If macOS blocks opening the unsigned script, use its normal Open / Open Anyway
+option only after reviewing the script. Do not disable system security.
+If the file lacks execute permission, open Terminal, type bash followed by
+a space, drag Install-Mac.command into the window, and press Enter.
+
+WINDOWS
+1. Extract All from the ZIP. Keep the CMD and PS1 files together.
+2. Save documents and quit InDesign.
+3. Double-click Install-Windows.cmd and accept the administrator prompt.
+4. Choose the numbered InDesign installation.
+The launcher uses a process-only PowerShell execution policy; it does not
+change your permanent execution policy. Organization policies may block it.
+
+AFTER INSTALLATION
+Reopen InDesign. Assign Albanian in the language dropdown or in Paragraph
+Style > Advanced Character Formats > Language. Enable Hyphenate in the
+paragraph style. Use Edit > Spelling > Check Spelling to test the dictionary.
+Existing documents/styles are not changed automatically. Check line breaks.
+Repeat for another InDesign version if needed. Adobe updates may require a rerun.
+
+BACKUP AND RESTORE
+Each installation prints a timestamped backup folder inside the plugin.
+To undo: quit InDesign; restore that backup's Info.plist to the plugin's
+Info.plist, using administrator privileges. If the backup contains sq_AL,
+restore it to the Dictionaries/sq_AL folder (on Mac this is under
+Contents/SharedSupport). If no sq_AL backup exists, remove only the sq_AL
+folder created by this installer. Do not restore an old configuration over
+a newer Adobe installation after an Adobe update.
+
+SCOPE AND LIMITS
+Mac: discovers InDesign Hunspell bundles under /Applications.
+Windows: standard Program Files Adobe installations, Resources or Plug-Ins
+dictionary layout. Unknown configuration layouts stop before modification.
+Choose one installation per run. No silent closing of documents.
+Downloads and configuration preparation happen before installation changes.
+Backups are made before writes; a failed write can require manual restoration.
+This is an unsigned script package, not a signed/notarized app.
+The Mac configuration method was successful on the user's InDesign 2027.
+This package's Mac syntax and configuration editing were tested in isolation.
+Windows has been reviewed but has not been run on a Windows computer.
+Dictionary accuracy and compatibility should be checked in the target app.
+
+SOURCES
+https://github.com/LibreOffice/dictionaries/tree/master/sq_AL
+The dictionary data retain their upstream licenses; see that source folder.
+https://helpx.adobe.com/indesign/desktop/language-and-proofing/manage-language-dictionaries/add-or-remove-hunspell-dictionary.html
