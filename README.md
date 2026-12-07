@@ -1,3 +1,13 @@
+# Installation suspended — hyphenation regression
+
+**Do not run or share the current installer or ZIP.** On macOS InDesign 2027, registering Albanian with this installer was followed by hyphenation failing for English and other languages. Restoring the original plugin Info.plist restored English dictionary hyphenation. A corrected Albanian installation has not yet been validated. Windows remains untested.
+
+If affected: quit InDesign and restore the original Info.plist backup created for that same installation. Preserve the current file first. Do not restore a backup from a different Adobe version. Existing dictionary files can remain while testing the restored configuration. Confirm recovery with User Dictionary → English: USA → communication → Hyphenate; break markers should appear.
+
+The previous installation instructions below are retained for investigation only.
+
+---
+
 # Albanian for Adobe InDesign
 
 Install Albanian spell-checking and automatic hyphenation on macOS and Windows.
@@ -46,7 +56,7 @@ Repeat for other installed versions. Adobe updates may require reinstalling the 
 
 ## Testing and compatibility
 
-The underlying Mac installation procedure succeeded on InDesign 2027. The packaged Mac script passed shell syntax checks and isolated plist tests, including repeated registration without duplicates.
+The underlying Mac installation procedure copied files successfully, but later functional testing revealed the regression described above. The packaged Mac script passed shell syntax checks and isolated plist tests, including repeated registration without duplicates.
 
 **Windows has been reviewed but has not been run on a Windows computer.** Compatibility with every InDesign release is not guaranteed. This is an unsigned script package, not a signed app.
 
