@@ -41,36 +41,44 @@ try {
     $plist = Join-Path $plugin 'Info.plist'
     $doc = New-Object System.Xml.XmlDocument
     $doc.XmlResolver = $null
-    $doc.PreserveWhitespace = $true
     $doc.Load($plist)
     foreach ($service in @('SpellingService', 'UserDictionaryService', 'HyphenationService')) {
         $array = $doc.SelectSingleNode("//key[text()='ALPlugInLanguages']/following-sibling::dict[1]/key[text()='$service']/following-sibling::*[1][self::array]")
-        if ($null -eq $array) { throw "Unsupported configuration: $service array not found." }
-        if ($null -eq $array.SelectSingleNode("string[text()='sq_AL']")) {
-            $entry = $doc.CreateElement('string')
-            $entry.InnerText = 'sq_AL'
-            [void]$array.AppendChild($entry)
+        if ($null -eq $array) { throw 'Unsupported configuration.' }
+        if ($array.SelectSingleNode("string[text()='sq_AL']")) { throw 'Old Albanian registration detected. Restore the original Info.plist first; see README.' }
+    }
+    Write-Host 'EXPERIMENTAL: Windows has not been tested.'
+    Write-Host 'English: Canadian will use Albanian spelling and hyphenation in this installation.'
+    if ((Read-Host 'Type INSTALL to continue') -cne 'INSTALL') { return }
+    $dest = Join-Path $plugin 'Dictionaries\en_CA'
+    $mapping = @{ 'sq_AL.aff'='en_CA.aff'; 'sq_AL.dic'='en_CA.dic'; 'hyph_sq_AL.dic'='hyph_en_CA.dic' }
+    foreach ($name in $mapping.Values) {
+        if (-not (Test-Path (Join-Path $dest $name))) { throw "Missing Canadian dictionary: $name" }
+    }
+    $backup = Join-Path $dest 'Albanian-slot-original-v2'
+    if ((Test-Path $backup) -and -not (Test-Path (Join-Path $backup 'COMPLETE'))) { throw "Incomplete backup: $backup" }
+    if (-not (Test-Path $backup)) {
+        New-Item $backup -ItemType Directory | Out-Null
+        foreach ($name in $mapping.Values) { Copy-Item (Join-Path $dest $name) (Join-Path $backup $name) }
+        New-Item (Join-Path $backup 'COMPLETE') -ItemType File | Out-Null
+    }
+    Write-Host "Original backup (retained across reruns): $backup"
+    try {
+        foreach ($source in $mapping.Keys) {
+            $target = Join-Path $dest $mapping[$source]
+            Copy-Item (Join-Path $stage $source) $target -Force
+            if ((Get-FileHash (Join-Path $stage $source)).Hash -ne (Get-FileHash $target).Hash) { throw "Verification failed: $source" }
         }
+    } catch {
+        foreach ($name in $mapping.Values) { Copy-Item (Join-Path $backup $name) (Join-Path $dest $name) -Force }
+        throw
     }
-    $newPlist = Join-Path $stage 'Info.plist'
-    $doc.Save($newPlist)
-    $backup = Join-Path $plugin ('Albanian-backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N'))
-    New-Item $backup -ItemType Directory | Out-Null
-    Copy-Item $plist (Join-Path $backup 'Info.plist')
-    $dest = Join-Path $plugin 'Dictionaries\sq_AL'
-    if (Test-Path $dest) { Copy-Item $dest (Join-Path $backup 'sq_AL') -Recurse }
-    Write-Host "Backup: $backup"
-    New-Item $dest -ItemType Directory -Force | Out-Null
-    foreach ($file in $files) { Copy-Item (Join-Path $stage $file) (Join-Path $dest $file) -Force }
-    Copy-Item $newPlist $plist -Force
-    foreach ($file in $files) {
-        if ((Get-FileHash (Join-Path $stage $file)).Hash -ne (Get-FileHash (Join-Path $dest $file)).Hash) { throw "Verification failed: $file" }
-    }
-    if ((Get-FileHash $newPlist).Hash -ne (Get-FileHash $plist).Hash) { throw 'Configuration verification failed.' }
-    Write-Host 'Installed. Reopen InDesign, select Albanian for your text, and enable Hyphenate.' -ForegroundColor Green
+    Write-Host 'Installed. Select English: Canadian for Albanian. Verify both Canadian and USA hyphenation.' -ForegroundColor Green
+
 } catch {
     Write-Host ("Installation stopped: " + $_.Exception.Message) -ForegroundColor Red
     Write-Host 'If a backup path was printed, it contains the original configuration.'
 } finally {
     Read-Host 'Press Enter to close'
 }
+

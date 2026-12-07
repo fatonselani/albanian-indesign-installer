@@ -1,76 +1,65 @@
-# Installation suspended — hyphenation regression
+# Albanian for Adobe InDesign — v2
 
-**Do not run or share the current installer or ZIP.** On macOS InDesign 2027, registering Albanian with this installer was followed by hyphenation failing for English and other languages. Restoring the original plugin Info.plist restored English dictionary hyphenation. A corrected Albanian installation has not yet been validated. Windows remains untested.
+Albanian spelling and hyphenation through the **English: Canadian** dictionary slot.
 
-If affected: quit InDesign and restore the original Info.plist backup created for that same installation. Preserve the current file first. Do not restore a backup from a different Adobe version. Existing dictionary files can remain while testing the restored configuration. Confirm recovery with User Dictionary → English: USA → communication → Hyphenate; break markers should appear.
+[Download installer ZIP](https://github.com/fatonselani/albanian-indesign-installer/raw/refs/heads/main/Albanian-InDesign-Installer.zip)
 
-The previous installation instructions below are retained for investigation only.
+## Important change from v1
 
----
+v1 registered a new Albanian language by editing `Info.plist`. In our macOS testing this stopped hyphenation in multiple languages. Restoring the original configuration restored English hyphenation.
 
-# Albanian for Adobe InDesign
+**Do not use old copies of v1.** v2 does not write `Info.plist` or register a new language. It replaces the existing Canadian-English dictionary files with Albanian data.
 
-Install Albanian spell-checking and automatic hyphenation on macOS and Windows.
+## Tradeoff
 
-## Download
+Select **English: Canadian** for Albanian text, including in paragraph styles. Genuine Canadian-English checking is replaced in the selected InDesign installation. English: USA and other language files are not changed.
 
-[Download the installer ZIP](https://github.com/fatonselani/albanian-indesign-installer/raw/refs/heads/main/Albanian-InDesign-Installer.zip)
+Documents retain the Canadian-English language label. Collaborators need the same setup for consistent composition. Check PDF language/accessibility metadata separately; this workaround does not correctly label Albanian text semantically.
 
-Extract the ZIP before running. Internet access and administrator approval are required.
+## Install
 
-## macOS
+Save documents and quit all InDesign versions. Extract the ZIP.
 
-1. Save documents and quit InDesign.
-2. Double-click **Install-Mac.command**.
-3. Select your InDesign installation and enter your Mac login password.
-4. Reopen InDesign.
+- **Mac:** open `Install-Mac.command`, choose the installation, and type `INSTALL` to accept the Canadian-slot replacement. Enter your Mac password when requested.
+- **Windows (experimental):** open `Install-Windows.cmd`, approve the administrator prompt, choose the installation, and type `INSTALL`. Keep the PS1 alongside the CMD.
 
-If macOS blocks the unsigned script, review it and use the normal **Open / Open Anyway** option. If execute permission is missing, open Terminal, type `bash ` followed by a space, drag the script into Terminal, and press Enter.
+Internet access is required for LibreOffice dictionary downloads. Scripts are unsigned. On Mac, if execute permission is missing, type `bash ` in Terminal, drag the command file into it, and press Enter. Organization security policies may prevent execution.
 
-## Windows
+## Upgrading from v1
 
-1. Extract the ZIP with **Extract All**.
-2. Save documents and quit InDesign.
-3. Double-click **Install-Windows.cmd**, keeping the accompanying PS1 file in the same folder.
-4. Approve the administrator prompt and choose your InDesign installation.
+v2 stops if it detects the old `sq_AL` registrations. First restore the original `Info.plist` backup **from that same installation/version**, with InDesign closed. Do not restore an older backup after an Adobe version update. The original v1 backup may be named `Info.plist.backup-...` or be inside `Albanian-backup-...`.
 
-The launcher applies a PowerShell execution policy only to its own process; it does not change the permanent setting. Organization policies may prevent execution.
+Confirm English: USA dictionary hyphenation works before running v2. Existing `sq_AL` files may remain; v2 downloads fresh data.
 
-## Enable Albanian in your document
+## Verify in InDesign
 
-- Assign **Albanian** in the text language dropdown, or **Paragraph Style → Advanced Character Formats → Language**.
-- Enable **Hyphenate** in the paragraph style.
-- Use **Edit → Spelling → Check Spelling** to test.
+1. Open **Edit → Spelling → User Dictionary**.
+2. Select **English: Canadian**, enter `institucioneve`, and click **Hyphenate**.
+3. Check for tilde break markers. Do not click Add.
+4. Repeat with **English: USA → communication**.
+5. For Albanian document text, select **English: Canadian** and enable **Hyphenate**.
+6. Test spell-checking on known correct and misspelled Albanian words.
 
-The installer does not modify existing documents or styles. Review line breaks after changing the language.
+Copying files successfully is not proof that the application loaded them. Verify before production use.
 
-## What it does
+## Backups and restore
 
-- Detects InDesign in standard installation locations and lets you choose one version.
-- Downloads `sq_AL.aff`, `sq_AL.dic`, and `hyph_sq_AL.dic` from LibreOffice.
-- Registers `sq_AL` for spelling, user dictionaries, and hyphenation.
-- Saves a timestamped backup before changing configuration.
-- Avoids duplicate language registration when rerun.
+v2 stores the three previous Canadian dictionary files in `Albanian-slot-original-v2` inside the selected `en_CA` directory. It keeps this first backup across reruns and attempts restoration if a copy/verification fails.
 
-Repeat for other installed versions. Adobe updates may require reinstalling the dictionaries.
+To undo, quit InDesign and copy `en_CA.aff`, `en_CA.dic`, and `hyph_en_CA.dic` from that backup to their parent `en_CA` folder using administrator privileges.
 
-## Testing and compatibility
+If you already installed the manual workaround, preserve your earlier backup in Documents: a first v2 run cannot reconstruct Canadian files already replaced manually. Adobe updates may overwrite this workaround.
 
-The underlying Mac installation procedure copied files successfully, but later functional testing revealed the regression described above. The packaged Mac script passed shell syntax checks and isolated plist tests, including repeated registration without duplicates.
+## Validation status
 
-**Windows has been reviewed but has not been run on a Windows computer.** Compatibility with every InDesign release is not guaranteed. This is an unsigned script package, not a signed app.
+The user reported the Canadian-slot workaround working in **InDesign 2027 Beta on macOS** on 7 December 2026. The packaged script is based on that procedure; it has not been verified end-to-end on every release. Separate spelling accuracy was not independently validated.
 
-Mac discovery checks `/Applications`. Windows discovery checks standard Adobe folders in Program Files, using the Resources or Plug-Ins dictionary layout. Custom Windows paths are not supported.
-
-## Restore
-
-The installer prints its backup folder. Quit InDesign, restore that backup's `Info.plist` to its original location with administrator privileges, and restore the backed-up `sq_AL` folder if present. If no previous `sq_AL` folder was backed up, remove only the folder installed by this tool.
-
-Do not restore an older configuration over a newer Adobe installation after an update. Failed writes may require manual restoration; automatic rollback is not implemented.
+**Windows is untested.** Its installer uses the same file mapping, but no Windows runtime was available. Standard Program Files Adobe installations are supported; custom paths are not.
 
 ## Sources
 
-- [LibreOffice Albanian dictionaries and upstream licensing](https://github.com/LibreOffice/dictionaries/tree/master/sq_AL)
-- [Adobe's Hunspell installation instructions](https://helpx.adobe.com/indesign/desktop/language-and-proofing/manage-language-dictionaries/add-or-remove-hunspell-dictionary.html)
+- [LibreOffice Albanian dictionaries and licensing](https://github.com/LibreOffice/dictionaries/tree/master/sq_AL)
+- [Adobe bug tracker discussion, including the existing-language workaround](https://indesign.uservoice.com/forums/601180-adobe-indesign-bugs/suggestions/32569186-hunspell-dictionaries-cannot-be-added-in-sierra-or)
 
-Dictionary data are downloaded from upstream and retain their original licenses. This project is not affiliated with Adobe or LibreOffice.
+Dictionary data retain their upstream licenses. This project is not affiliated with Adobe or LibreOffice.
+
